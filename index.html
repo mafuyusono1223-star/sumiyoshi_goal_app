@@ -188,7 +188,7 @@ body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: va
 .lock-btn:hover { border-color: var(--purple); color: var(--purple); }
 /* ロック中：クリック式ボタンを無効化 */
 .locked .abc-btn, .locked .prog-btn, .locked .type-btn,
-.locked .flash-lift-btn, .locked .add-kr-btn {
+.locked .add-kr-btn {
   pointer-events: none;
   opacity: 0.55;
 }
@@ -310,74 +310,6 @@ textarea.input-ok { border-color: var(--accent-mid); }
 .abc-btn.selB { background: var(--warn-light); border-color: #854F0B; color: #633806; }
 .abc-btn.selC { background: var(--danger-light); border-color: #A32D2D; color: #791F1F; }
 .abc-hint { font-size: 10px; color: var(--text-tertiary); line-height: 1.5; }
-
-/* ===== フラッシュメモ引き上げ ===== */
-.flash-lift-btn {
-  font-size: 11px;
-  padding: 4px 10px;
-  border: 1px solid var(--accent-mid);
-  border-radius: var(--radius-sm);
-  background: var(--accent-light);
-  color: var(--accent);
-  cursor: pointer;
-  white-space: nowrap;
-  font-family: 'Noto Sans JP', sans-serif;
-  transition: all 0.15s;
-}
-.flash-lift-btn:hover { background: var(--accent); color: white; }
-
-/* 引き上げモーダル */
-.lift-modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.5);
-  z-index: 600;
-  align-items: flex-end;
-  justify-content: center;
-}
-.lift-modal.show { display: flex; }
-.lift-modal-box {
-  background: var(--surface);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  padding: 20px;
-  width: 100%;
-  max-width: 800px;
-  max-height: 70vh;
-  overflow-y: auto;
-}
-.lift-modal-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
-.lift-modal-sub { font-size: 12px; color: var(--text-tertiary); margin-bottom: 14px; }
-.lift-item {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 10px 12px;
-  margin-bottom: 8px;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.lift-item:hover { border-color: var(--accent); background: var(--accent-light); }
-.lift-item.selected { border-color: var(--accent); background: var(--accent-light); }
-.lift-item-date { font-size: 10px; color: var(--text-tertiary); margin-bottom: 4px; }
-.lift-item-text { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
-.lift-modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-
-/* ===== フラッシュバリュー選択 ===== */
-.flash-val-select { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
-.flash-val-btn { padding: 8px 4px; border: 1px solid var(--border-mid); border-radius: var(--radius-sm); font-size: 11px; text-align: center; cursor: pointer; background: var(--bg); color: var(--text-secondary); line-height: 1.5; transition: all 0.15s; user-select: none; }
-.flash-val-btn.sel { background: var(--accent-light); border-color: var(--accent); color: var(--accent); font-weight: 500; }
-
-/* ===== MEMO LIST ===== */
-.memo-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-.memo-item { background: var(--bg); border-radius: var(--radius-md); padding: 10px 12px; border-left: 3px solid #3B6D11; }
-.memo-item.v4 { border-left-color: #185FA5; }
-.memo-item.v6 { border-left-color: #534AB7; }
-.memo-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-.memo-date { font-size: 10px; color: var(--text-tertiary); }
-.memo-val-tag { font-size: 10px; font-weight: 500; padding: 1px 7px; border-radius: 8px; background: var(--accent-light); color: #27500A; }
-.memo-val-tag.v4 { background: var(--info-light); color: #0C447C; }
-.memo-val-tag.v6 { background: var(--purple-light); color: #3C3489; }
-.memo-text { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
 
 /* ===== MONTH TABS ===== */
 .month-tabs { display: flex; gap: 4px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -988,7 +920,7 @@ textarea.input-ok { border-color: var(--accent-mid); }
   display: none;
   animation: floatIn 0.2s ease;
 }
-.floating-save.show { display: block; }
+.floating-save.show, .floating-save.holding { display: block; }
 @keyframes floatIn {
   from { opacity: 0; transform: translateX(-50%) translateY(10px); }
   to { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -1011,6 +943,9 @@ textarea.input-ok { border-color: var(--accent-mid); }
   transition: all 0.15s;
 }
 .floating-save-btn:hover { background: #234D33; box-shadow: 0 6px 24px rgba(44,95,63,0.5); }
+.floating-save-btn:disabled { cursor: default; opacity: 0.85; }
+.floating-save-btn.done { background: #3B6D11; }
+.floating-save-btn.done .floating-save-dot, .floating-save-btn:disabled .floating-save-dot { display: none; }
 .floating-save-dot {
   width: 8px;
   height: 8px;
@@ -1115,15 +1050,14 @@ textarea.input-ok { border-color: var(--accent-mid); }
   .metric-grid { grid-template-columns: repeat(3, 1fr); }
   .btn-group { grid-template-columns: 1fr; }
   .sg-grid { grid-template-columns: 1fr; }
-  .flash-val-select { grid-template-columns: 1fr; }
 }
 
 @media print {
   .header, .tabs, .print-btn, .btn-accent, .btn-outline,
   .add-kr-btn, .tip-wrap, .month-tabs, .timestamp-note,
-  #kishoMsg, #monthlyMsg, #quarterMsg, #flashMsg,
+  #kishoMsg, #monthlyMsg, #quarterMsg,
   .floating-save, .evaluator-notice,
-  #tab-flash, #tab-admin, #tab-hyoka,
+  #tab-admin, #tab-hyoka,
   .accordion .acc-header .acc-arrow { display: none !important; }
 
   body { background: white; font-size: 12px; }
@@ -1170,7 +1104,6 @@ textarea.input-ok { border-color: var(--accent-mid); }
 <div class="tabs" id="appTabs" style="display:none">
   <div class="tabs-inner" id="tabsInner">
     <div class="tab active" onclick="showTab('kisho')" id="tabKisho">期初設定<span class="tab-dirty-dot" id="dot-kisho"></span></div>
-    <div class="tab" onclick="showTab('flash')" id="tabFlash">メモ<span class="tab-dirty-dot" id="dot-flash"></span></div>
     <div class="tab" onclick="showTab('monthly')" id="tabMonthly">月次まとめ<span class="tab-dirty-dot" id="dot-monthly"></span></div>
     <div class="tab" onclick="showTab('quarter')" id="tabQuarter">四半期<span class="tab-dirty-dot" id="dot-quarter"></span></div>
     <div class="tab admin-tab" onclick="showTab('admin')" id="tabAdmin">管理者</div>
@@ -1188,19 +1121,6 @@ textarea.input-ok { border-color: var(--accent-mid); }
     <div class="confirm-btns">
       <button class="btn-outline" onclick="cancelConfirm()">戻る</button>
       <button class="btn-accent" onclick="proceedConfirm()">はい、続ける</button>
-    </div>
-  </div>
-</div>
-
-<!-- 引き上げモーダル -->
-<div class="lift-modal" id="liftModal">
-  <div class="lift-modal-box">
-    <div class="lift-modal-title" id="liftModalTitle">フラッシュメモから引き上げ</div>
-    <div class="lift-modal-sub">月次まとめに使いたいエピソードを選んでください（S・Bの両欄に反映されます／複数選択可）</div>
-    <div id="liftModalList"></div>
-    <div class="lift-modal-btns">
-      <button class="btn-outline" onclick="closeLiftModal()">キャンセル</button>
-      <button class="btn-accent" onclick="applyLift()">S・B欄に反映する</button>
     </div>
   </div>
 </div>
@@ -1257,9 +1177,9 @@ textarea.input-ok { border-color: var(--accent-mid); }
 
 <!-- フローティング保存ボタン -->
 <div class="floating-save" id="floatingSave">
-  <button class="floating-save-btn" onclick="saveCurrentTab()">
+  <button class="floating-save-btn" id="floatingSaveBtn" onclick="saveCurrentTab()">
     <span class="floating-save-dot"></span>
-    保存する
+    <span id="floatingSaveLabel">保存する</span>
   </button>
 </div>
 
@@ -1312,36 +1232,6 @@ textarea.input-ok { border-color: var(--accent-mid); }
       <button class="lock-btn" id="lockBtn_kisho" onclick="openLockModal('kisho','lock')">🔒 1on1完了後にロックする（パスワード保持者用）</button>
     </div>
 
-    <!-- フラッシュメモ -->
-    <div class="screen" id="tab-flash">
-      <p class="section-label">フラッシュメモ　気づいたことをすぐ記録</p>
-      <div class="card">
-        <div class="card-title">新しいメモ</div>
-        <label>バリューを選ぶ</label>
-        <div class="flash-val-select">
-          <div class="flash-val-btn sel" onclick="selFlashVal(this,'v2')">②期待を超える</div>
-          <div class="flash-val-btn" onclick="selFlashVal(this,'v4')">④自分を律し、責任を持つ</div>
-          <div class="flash-val-btn" onclick="selFlashVal(this,'v6')">⑥ためらわず発信し、対話で前に進む</div>
-        </div>
-        <input type="hidden" id="flashVal" value="v2">
-        <label>S：いつ・どんな状況だったか <span class="tip-wrap"><i class="tip-icon">?</i><div class="tooltip">いつ・どんな場面で起きたことかを具体的に書く。<br>例：「月次締め前日に上長から数字確認を依頼された」</div></span></label>
-        <div class="textarea-wrap">
-          <textarea id="flashS" placeholder="例：月次締め前日に、上長から数字確認を依頼された" rows="2" oninput="updateCharCount(this)"></textarea>
-          <div class="char-count" id="cc_flashS">0文字</div>
-        </div>
-        <label>B：どんな行動をとったか <span class="tip-wrap"><i class="tip-icon">?</i><div class="tooltip">自分がとった具体的な行動を書く。<br>例：「期限2日前に仮集計を提出し、修正点を先に共有した」</div></span></label>
-        <div class="textarea-wrap">
-          <textarea id="flashB" placeholder="例：期限2日前に仮集計を提出し、修正点を先に共有した" rows="2" oninput="updateCharCount(this)"></textarea>
-          <div class="char-count" id="cc_flashB">0文字</div>
-        </div>
-        <button class="btn-accent" onclick="saveFlash()">保存する</button>
-        <div id="flashMsg" style="margin-top:8px"></div>
-      </div>
-      <div class="month-tabs" id="flashMonthTabs"></div>
-      <p class="section-label" id="flashListLabel">今月のメモ</p>
-      <div id="flashList"><div class="loading"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>読み込み中...</div></div>
-    </div>
-
     <!-- 月次まとめ -->
     <div class="screen" id="tab-monthly">
       <!-- 評価者コメント通知 -->
@@ -1369,11 +1259,9 @@ textarea.input-ok { border-color: var(--accent-mid); }
       <div class="val-block">
         <div class="val-header">
           <div class="val-name">②期待を超える<span class="tip-wrap"><i class="tip-icon">?</i><div class="tooltip">相手の期待（要求）を理解し、その一歩先を届けようとする姿勢の実例を記入する。<div class="tip-good">Good</div><div class="tip-li">・要求の背景を確認したうえで取り組んだ</div><div class="tip-li">・付加価値（品質・わかりやすさ）を加えた</div><div class="tip-li">・期限前にFBをもらい修正した</div><div class="tip-bad">Bad</div><div class="tip-li">・要求を深掘りせずズレた成果を出した</div><div class="tip-li">・相手の目的を理解せず作業した</div></div></span></div>
-          <button class="flash-lift-btn" onclick="openLiftModal('v2','m_v2s')">メモから引き上げ ↑</button>
         </div>
         <div class="val-def">相手の期待（要求）を理解し、その一歩先を届けようとする姿勢の実例を記入する</div>
         <div class="val-body">
-          <div id="flashRef_v2" style="margin-bottom:10px"></div>
           <div class="sbia-grid">
             <div>
               <div class="sbia-label-row"><span class="sbia-step">1</span><span class="sbia-label">S：状況</span></div>
@@ -1418,11 +1306,9 @@ textarea.input-ok { border-color: var(--accent-mid); }
       <div class="val-block">
         <div class="val-header">
           <div class="val-name">④自分を律し、責任を持つ<span class="tip-wrap"><i class="tip-icon">?</i><div class="tooltip">自律駆動できる人になる。自主的に問題を発見し、解決へ行動を起こした実例を記入する。<div class="tip-good">Good</div><div class="tip-li">・自律駆動で業務を進め、指示待ちにならなかった</div><div class="tip-li">・体調・感情・時間を自己管理し安定した</div><div class="tip-li">・約束・期限を守り責任を果たした</div><div class="tip-bad">Bad</div><div class="tip-li">・指示待ちで主体性がなかった</div><div class="tip-li">・感情に流れ判断が不安定だった</div></div></span></div>
-          <button class="flash-lift-btn" onclick="openLiftModal('v4','m_v4s')">メモから引き上げ ↑</button>
         </div>
         <div class="val-def">自律駆動できる人になる。自主的に問題を発見し、解決へ行動を起こした実例を記入する</div>
         <div class="val-body">
-          <div id="flashRef_v4" style="margin-bottom:10px"></div>
           <div class="sbia-grid">
             <div>
               <div class="sbia-label-row"><span class="sbia-step">1</span><span class="sbia-label">S：状況</span></div>
@@ -1467,11 +1353,9 @@ textarea.input-ok { border-color: var(--accent-mid); }
       <div class="val-block">
         <div class="val-header">
           <div class="val-name">⑥ためらわず発信し、対話で前に進む<span class="tip-wrap"><i class="tip-icon">?</i><div class="tooltip">対話の中で、スピードや成果を意識した、よりよい方向へ進むための言動の実例を記入する。<div class="tip-good">Good</div><div class="tip-li">・不安・疑問・気づきをためらわず発信した</div><div class="tip-li">・進捗を自発的に共有し助けを求めた</div><div class="tip-li">・論理と敬意をもって伝えた</div><div class="tip-bad">Bad</div><div class="tip-li">・問題を抱え込み対話を避けた</div><div class="tip-li">・情報を共有せず後工程に負担をかけた</div></div></span></div>
-          <button class="flash-lift-btn" onclick="openLiftModal('v6','m_v6s')">メモから引き上げ ↑</button>
         </div>
         <div class="val-def">対話の中で、スピードや成果を意識した、よりよい方向へ進むための言動の実例を記入する</div>
         <div class="val-body">
-          <div id="flashRef_v6" style="margin-bottom:10px"></div>
           <div class="sbia-grid">
             <div>
               <div class="sbia-label-row"><span class="sbia-step">1</span><span class="sbia-label">S：状況</span></div>
@@ -1668,7 +1552,7 @@ textarea.input-ok { border-color: var(--accent-mid); }
           <div class="q-report-toggle-btn" id="dashViewQuarter" onclick="switchDashView('quarter')">四半期レポート</div>
         </div>
         <div id="dashMonthlyView">
-          <div class="metric-grid" id="dashMetrics"></div>
+          <div class="metric-grid" id="dashMetrics" style="grid-template-columns:repeat(2,1fr)"></div>
           <div class="member-table" id="dashMembers"></div>
         </div>
         <div id="dashQuarterView" style="display:none">
@@ -1829,7 +1713,7 @@ const MEMBERS = {
   kanno:   { name:'閑野里菜',  grade:'Ⅰ',   color:'#8B5E1A', bg:'#FBF3E6', gradeDesc:'問題解決を意欲的に推進できる人', gradeReq:'MVVを理解し、共感の意を日常行動に表している\n上司の支援のもと、基本的な業務を期日内に完遂できる\n業務上の課題に対し、能動的に原因を探り、解決策を提案しようとする姿勢を持つ', upperReq:'自らの言動を通じて、MVVや求める人物像を体現している\n繰り返し業務に留まらず、業務の意味や背景を捉え、主体的に改善提案ができる', strength:'・現場で起きた問題に対して行動に移るスピード感があり緊急度が高い場面でも対応できる点。・人員配置や工程管理は経験に基づいた柔軟な配置や段取り、判断ができる。・現場とのコミュニケーションが得意で頼られる存在、現場のハブとして機能している。・自分から改善提案や実行に動ける主体性がある。', growth:'・業務の意味や背景を理解し、作業ベースから脱却してなぜ作業が必要なのかどんな価値につながるかを意識して判断の質をさらに高めたい。・問題の原因をあとから考えるのではなく、事前に予測し未然防止につなげる視点をもちたい。・「理想の次長像」を描き、そこに向けた行動を積み重ね日々の行動の質を変えたい。', requiredTypes:'③業務改善 ②個人成長' },
   maeda:   { name:'前田聖子',  grade:'Ⅰ',   color:'#8B5E1A', bg:'#FBF3E6', gradeDesc:'問題解決を意欲的に推進できる人', gradeReq:'MVVを理解し、共感の意を日常行動に表している\n上司の支援のもと、基本的な業務を期日内に完遂できる\n業務上の課題に対し、能動的に原因を探り、解決策を提案しようとする姿勢を持つ', upperReq:'自らの言動を通じて、MVVや求める人物像を体現している\n繰り返し業務に留まらず、業務の意味や背景を捉え、主体的に改善提案ができる', strength:'・誠実で責任感が強く特に社外対応において安定したコミュニケーションを発揮している。・感謝を原動力に行動できるため、周囲への貢献意識が高く、任された業務を丁寧に遂行できる。・与えられた枠組みの中では改善提案を形にでき、業務品質の向上に寄与している。', growth:'・社外対応で発揮している主体性を社内業務にも広げることで、より大きな成果につながる。・判断基準を明確にすることで、意思決定のスピードと自信が高まり、業務遂行がより安定する。・課題を構造的に整理する力を伸ばすことで、改善提案の質と再現性がさらに高まる。・要点を整理して伝えるスキルを磨くことで、社内外のコミュニケーションがより効果的になる。', requiredTypes:'③業務改善 ②個人成長' },
   minowa:  { name:'蓑輪あおい', grade:'Ⅱ',  color:'#4A7AB5', bg:'#E6EEF8', retired:true, lastMonth:'2026-06', gradeDesc:'物事を主体化し、バリューを体現できる人', gradeReq:'自らの言動を通じて、MVVや求める人物像を体現している\n繰り返し業務に留まらず、業務の意味や背景を捉え、主体的に改善提案ができる\n応用的な業務を遂行できる\nチーム内で円滑な関係構築を図り、協働を促す行動がとれる', upperReq:'経営計画や部門戦略を理解し、自部門・担当業務の目標を自ら設定できる（a）\n問題課題の抽出から解決までを一貫して実行できる（再現性がある）（a）', strength:'業務改善および効率化に対する意識が高く、現場業務の整理や運用の見直しに継続的に取り組んでいる点は評価できる。また、営業部門や関係部署と連携しながら業務を推進しており、組織全体の業務安定に貢献している。特に、日常業務の中で発生する課題に対して主体的に対応し、現場視点での改善活動を積み重ねている点は強みである。', growth:'今後は、個別の業務改善にとどまらず、改善の成果を数値で可視化し、組織全体の生産性向上や営業支援につなげる視点を強化してほしい。具体的には、作業時間削減・業務効率化による人件費削減・営業活動の支援による売上貢献など、成果を定量的に示すことで、業務推進課としての価値をより明確にすることを期待する。また、業務の標準化や仕組み化を進め、属人化を防ぎながら再現性のある業務体制の構築にも取り組んでほしい。', requiredTypes:'③業務改善 ②個人成長 ④組織貢献(チーム単位)' },
-  tsubota: { name:'坪田高範',  grade:'Ⅲ-b', color:'#2C5F3F', bg:'#EAF2ED', gradeDesc:'自律的で、成果を出し続けられる人（巻き込み）', gradeReq:'経営計画や部門戦略を理解し、自部門・担当業務の目標を自ら設定できる\n問題課題の抽出から解決までを一貫して実行できる（再現性がある）\n周囲を巻き込みながら、定量成果および質的効果を継続的に創出できる\n他部門との連携を通じて、チーム単位を超えた貢献を実現している', upperReq:'他部門の役割と課題を理解し、全社的最適解を志向して行動している\n上位の意図を咀嚼し、自らの言葉で下位等級に伝える力を有する\n3等級以下のメンバーを育成するマネジメント能力を有する', strength:'・管理者としての考え方、スキルが高く、自分の考えを部下に共有し、人への指示出しが強み。・理想をしっかり持ち、困難な場合でも貫き通すことが可能。・数値管理能力が長けており、資料作成等の技術が高い。また教えることも可能。・マネジメントの基礎が身についている。', growth:'・販売部全員をまとめ上げることでより大きな成果が生まれるようにできるようにしたい。・ときに謙虚を学び、事前に困難を避ける（和らげる）ような立ち回りができるようにしたい。・管理を活用し、次の一手、さらに先の予想を考え、多くの成果を出せるようにしたい。・マネジメントの応用を計り、販売部全体➡次世代育成＝会社の発展に繋げてほしい。', requiredTypes:'①付加価値創出 ③業務改善(仕組化) ④組織貢献(部門横断) ②個人成長(専門性)' },
+  tsubota: { name:'坪田高範',  grade:'Ⅲ-b', color:'#2C5F3F', bg:'#EAF2ED', retired:true, lastMonth:'2026-09', gradeDesc:'自律的で、成果を出し続けられる人（巻き込み）', gradeReq:'経営計画や部門戦略を理解し、自部門・担当業務の目標を自ら設定できる\n問題課題の抽出から解決までを一貫して実行できる（再現性がある）\n周囲を巻き込みながら、定量成果および質的効果を継続的に創出できる\n他部門との連携を通じて、チーム単位を超えた貢献を実現している', upperReq:'他部門の役割と課題を理解し、全社的最適解を志向して行動している\n上位の意図を咀嚼し、自らの言葉で下位等級に伝える力を有する\n3等級以下のメンバーを育成するマネジメント能力を有する', strength:'・管理者としての考え方、スキルが高く、自分の考えを部下に共有し、人への指示出しが強み。・理想をしっかり持ち、困難な場合でも貫き通すことが可能。・数値管理能力が長けており、資料作成等の技術が高い。また教えることも可能。・マネジメントの基礎が身についている。', growth:'・販売部全員をまとめ上げることでより大きな成果が生まれるようにできるようにしたい。・ときに謙虚を学び、事前に困難を避ける（和らげる）ような立ち回りができるようにしたい。・管理を活用し、次の一手、さらに先の予想を考え、多くの成果を出せるようにしたい。・マネジメントの応用を計り、販売部全体➡次世代育成＝会社の発展に繋げてほしい。', requiredTypes:'①付加価値創出 ③業務改善(仕組化) ④組織貢献(部門横断) ②個人成長(専門性)' },
   misaki:  { name:'三崎政二',  grade:'Ⅲ-a', color:'#2C5F3F', bg:'#EAF2ED', gradeDesc:'自律的で、成果を出し続けられる人（再現性）', gradeReq:'経営計画や部門戦略を理解し、自部門・担当業務の目標を自ら設定できる（a）\n問題課題の抽出から解決までを一貫して実行できる（再現性がある）（a）', upperReq:'周囲を巻き込みながら、定量成果および質的効果を継続的に創出できる（b）\n他部門との連携を通じて、チーム単位を超えた貢献を実現している（b）', strength:'顧客との関係構築に積極的に取り組み、訪問やヒアリングを通じて顧客ニーズの把握に努めている点は評価できる。また、営業活動を継続的に実施しており、既存顧客との関係維持に貢献している。', growth:'今後は、営業活動を「行動」で終わらせず、売上拡大や単価向上、収益改善といった成果につなげる意識をより強化してほしい。特に、重点顧客の売上拡大・商品提案による単価改善・低収益顧客の収益改善といった視点を持ち、数値成果で語れる営業活動への転換を期待する。', requiredTypes:'①付加価値創出 ③業務改善(仕組化) ④組織貢献(部門横断) ②個人成長(専門性)' }
 };
 
@@ -1842,10 +1726,6 @@ let currentMonth = '';
 let currentQuarter = '';
 let currentDashMonth = '';
 let dirtyTabs = {}; // タブごとのdirty状態
-let liftTargetValId = '';
-let liftTargetFieldId = '';
-let liftFlashData = [];
-let currentFlashDataCache = {}; // バリュー別キャッシュ
 
 // ===== 未保存管理（タブ別）=====
 function markDirty(tabName) {
@@ -1875,18 +1755,42 @@ function getActiveTabName() {
   if(!active) return 'kisho';
   const id = active.id;
   if(id==='tabKisho') return 'kisho';
-  if(id==='tabFlash') return 'flash';
   if(id==='tabMonthly') return 'monthly';
   if(id==='tabQuarter') return 'quarter';
   return 'kisho';
 }
 
-// フローティング保存ボタンから現在のタブを保存
-function saveCurrentTab() {
+// フローティング保存ボタンから現在のタブを保存し、結果をボタン上に表示する
+// 失敗時・警告ありの時は、下部のメッセージ欄（再試行ボタン・警告文）までスクロールする
+let floatSaving = false;
+async function saveCurrentTab() {
+  if(floatSaving) return;
   const name = getActiveTabName();
-  if(name==='kisho') saveKisho();
-  else if(name==='monthly') saveMonthly();
-  else if(name==='quarter') saveQuarter();
+  const fnMap = { kisho: saveKisho, monthly: saveMonthly, quarter: saveQuarter };
+  const fn = fnMap[name];
+  if(!fn) return;
+  const wrap = document.getElementById('floatingSave');
+  const btn = document.getElementById('floatingSaveBtn');
+  const label = document.getElementById('floatingSaveLabel');
+  floatSaving = true;
+  wrap.classList.add('holding'); // 保存完了で未保存状態が解除されても結果表示の間は出しておく
+  btn.disabled = true;
+  label.textContent = '保存中…';
+  let status = 'error';
+  try { status = await fn(); } catch(e) { status = 'error'; }
+  if(status === 'ok') {
+    btn.classList.add('done');
+    label.textContent = '✓ 保存しました';
+    await new Promise(r => setTimeout(r, 1500));
+  } else {
+    const msg = document.getElementById(name + 'Msg');
+    if(msg) msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  btn.classList.remove('done');
+  btn.disabled = false;
+  label.textContent = '保存する';
+  wrap.classList.remove('holding');
+  floatSaving = false;
 }
 
 // ===== 文字数カウンター =====
@@ -1939,60 +1843,6 @@ function scrollTabIntoView(tabEl) {
   const containerWidth = container.offsetWidth;
   const scrollLeft = tabLeft - (containerWidth / 2) + (tabWidth / 2);
   container.scrollTo({ left: scrollLeft, behavior: 'smooth' });
-}
-
-// ===== 引き上げモーダル =====
-function openLiftModal(valId, fieldId) {
-  liftTargetValId = valId;
-  liftTargetFieldId = fieldId;
-  const valNames = { v2:'②期待を超える', v4:'④自分を律し、責任を持つ', v6:'⑥ためらわず発信し、対話で前に進む' };
-  document.getElementById('liftModalTitle').textContent = valNames[valId] + '　のメモから引き上げ';
-  const data = currentFlashDataCache[valId] || [];
-  const list = document.getElementById('liftModalList');
-  if(!data.length) {
-    list.innerHTML = '<div style="padding:20px;text-align:center;font-size:13px;color:var(--text-tertiary)">今月のメモがありません</div>';
-  } else {
-    list.innerHTML = data.map((m,i) => `
-      <div class="lift-item" onclick="toggleLiftItem(this,${i})" data-idx="${i}">
-        <div class="lift-item-date">${m.date}</div>
-        <div class="lift-item-text">S：${m.s||''}<br>B：${m.b||''}</div>
-      </div>`).join('');
-  }
-  liftFlashData = data;
-  document.getElementById('liftModal').classList.add('show');
-}
-
-function toggleLiftItem(el, idx) {
-  el.classList.toggle('selected');
-}
-
-function closeLiftModal() {
-  document.getElementById('liftModal').classList.remove('show');
-}
-
-function applyLift() {
-  const selectedEls = document.querySelectorAll('#liftModalList .lift-item.selected');
-  if(!selectedEls.length) { closeLiftModal(); return; }
-  const items = Array.from(selectedEls).map(el => liftFlashData[parseInt(el.dataset.idx)]).filter(Boolean);
-  const sTexts = items.map(m=>m.s).filter(Boolean);
-  const bTexts = items.map(m=>m.b).filter(Boolean);
-  // S欄へ転記
-  const sEl = document.getElementById(liftTargetFieldId);
-  if(sEl && sTexts.length) {
-    const existing = sEl.value.trim();
-    sEl.value = existing ? existing + '\n' + sTexts.join('\n') : sTexts.join('\n');
-    updateCharCount(sEl);
-  }
-  // B欄へ転記（liftTargetFieldIdの末尾sをbに置換：m_v2s → m_v2b）
-  const bFieldId = liftTargetFieldId.replace(/s$/, 'b');
-  const bEl = document.getElementById(bFieldId);
-  if(bEl && bTexts.length) {
-    const existing = bEl.value.trim();
-    bEl.value = existing ? existing + '\n' + bTexts.join('\n') : bTexts.join('\n');
-    updateCharCount(bEl);
-  }
-  markDirty('monthly');
-  closeLiftModal();
 }
 
 // ===== 在籍状況の判定 =====
@@ -2619,10 +2469,8 @@ function changeFiscalYear(fy) {
   }
   // 全タブ再描画
   renderMonthTabs();
-  renderFlashMonthTabs();
   renderQuarterTabs();
   loadMonthly(currentMonth);
-  loadFlash();
   loadQuarter(currentQuarter);
   renderQuarterSummary(currentQuarter);
   // 評価シートが開いていれば再読込
@@ -2979,7 +2827,6 @@ function init() {
 function selectUser(key) {
   currentUser = key;
   dirtyTabs = {};
-  currentFlashDataCache = {};
   // 年度は今年度にリセット
   selectedFY = null;
   initFYSelect();
@@ -2998,10 +2845,8 @@ function selectUser(key) {
   renderGradeInfo(m);
   renderGoalForms(m);
   renderQuarterTabs();
-  renderFlashMonthTabs();
   // ロック状態を先に一括取得し、以降は各getで問い合わせずキャッシュを使う
   loadLocks().then(() => {
-    loadFlash();
     loadKisho().then(() => {
       renderMonthTabs();
       loadMonthly(currentMonth);
@@ -3021,7 +2866,7 @@ function changeUser() {
 }
 
 function showTab(name) {
-  const tabIds = ['kisho','flash','monthly','quarter','admin','hyoka'];
+  const tabIds = ['kisho','monthly','quarter','admin','hyoka'];
   document.querySelectorAll('.tab').forEach((t,i) => {
     t.classList.toggle('active', tabIds[i] === name);
   });
@@ -3031,7 +2876,6 @@ function showTab(name) {
   const activeTab = document.querySelector('.tab.active');
   scrollTabIntoView(activeTab);
 
-  if(name === 'flash') { renderFlashMonthTabs(); loadFlash(); }
   if(name === 'monthly') { renderMonthlyGoals(currentMonth); loadMonthly(currentMonth); checkEvaluatorComment(); }
   if(name === 'quarter') { loadQuarter(currentQuarter); renderQuarterSummary(currentQuarter); }
   else { closeRecallSheet(); } // 他タブへ移動したら原文シートを閉じる
@@ -3130,33 +2974,7 @@ function switchMonth(ym, el) {
   el.classList.add('active');
   clearMonthlyForm();
   loadMonthly(ym);
-  loadFlashRefs(ym);
   renderMonthlyGoals(ym);
-}
-
-function renderFlashMonthTabs() {
-  const now = new Date(new Date().toLocaleString('en-US', {timeZone: 'Asia/Tokyo'}));
-  const nowM = now.getMonth() + 1;
-  const nowY = now.getFullYear();
-  const fiscalYear = getSelectedFY();
-  let html = '';
-  const months = [4,5,6,7,8,9,10,11,12,1,2,3];
-  months.forEach(m => {
-    const y = m >= 4 ? fiscalYear : fiscalYear + 1;
-    const ym = y+'-'+String(m).padStart(2,'0');
-    const label = m+'月';
-    const active = ym===currentMonth?' active':'';
-    html += `<div class="month-tab${active}" onclick="switchFlashMonth('${ym}',this)">${label}</div>`;
-  });
-  const tabs = document.getElementById('flashMonthTabs');
-  if(tabs) tabs.innerHTML = html;
-}
-
-function switchFlashMonth(ym, el) {
-  currentMonth = ym;
-  document.querySelectorAll('#flashMonthTabs .month-tab').forEach(t=>t.classList.remove('active'));
-  el.classList.add('active');
-  loadFlash();
 }
 
 function renderQuarterTabs() {
@@ -3297,7 +3115,7 @@ async function loadKisho() {
 async function saveKisho() {
   const m = MEMBERS[currentUser];
   const data = {
-    action:'saveKisho', userId:currentUser, name:m.name, grade:m.grade, term:'前期', dept:'',
+    action:'saveKisho', userId:currentUser, name:m.name, grade:m.grade,
     v1:getVal('v1'), v2:getVal('v2'), v3:getVal('v3')
   };
   for(let i=1;i<=3;i++){
@@ -3311,77 +3129,10 @@ async function saveKisho() {
   showMsg('kishoMsg', '保存中...', 'info');
   try {
     const result = await gasPost(data);
-    if(result.success) { showMsg('kishoMsg', '保存しました', 'success'); clearDirty('kisho'); }
-    else showMsg('kishoMsg', 'エラー：'+result.error, 'error');
+    if(result.success) { showMsg('kishoMsg', '保存しました', 'success'); clearDirty('kisho'); return 'ok'; }
+    showMsg('kishoMsg', 'エラー：'+result.error, 'error');
   } catch(e) { showRetryMsg('kishoMsg','saveKisho'); }
-}
-
-async function saveFlash() {
-  const s = getVal('flashS'); const b = getVal('flashB');
-  if(!s && !b) { showMsg('flashMsg','SまたはBを入力してください','error'); return; }
-  const m = MEMBERS[currentUser];
-  showMsg('flashMsg','保存中...','info');
-  try {
-    const result = await gasPost({action:'saveFlash', userId:currentUser, name:m.name, value:document.getElementById('flashVal').value, s, b, month:currentMonth});
-    if(result.success) {
-      setVal('flashS',''); setVal('flashB','');
-      showMsg('flashMsg','保存しました','success');
-      loadFlash();
-    } else showMsg('flashMsg','エラー：'+result.error,'error');
-  } catch(e) { showRetryMsg('flashMsg','saveFlash'); }
-}
-
-async function loadFlash() {
-  const label = document.getElementById('flashListLabel');
-  const list = document.getElementById('flashList');
-  const ym = currentMonth;
-  const [y,mo] = ym.split('-');
-  if(label) label.textContent = `${parseInt(mo)}月のメモ`;
-  if(!list) return;
-  list.innerHTML = '<div class="loading"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>読み込み中...</div>';
-  if(!currentUser) return;
-  try {
-    const result = await gasCall({action:'getFlash', userId:currentUser, month:ym});
-    if(result.success && result.data.length) {
-      // バリュー別にキャッシュ
-      currentFlashDataCache = {};
-      result.data.forEach(m => {
-        if(!currentFlashDataCache[m.value]) currentFlashDataCache[m.value] = [];
-        currentFlashDataCache[m.value].push(m);
-      });
-      list.innerHTML = result.data.map(m => {
-        const cls = m.value==='v4'?' v4':m.value==='v6'?' v6':'';
-        const tagCls = m.value==='v4'?' v4':m.value==='v6'?' v6':'';
-        const valLabel = m.value==='v2'?'②期待を超える':m.value==='v4'?'④自分を律し、責任を持つ':'⑥ためらわず発信し、対話で前に進む';
-        return `<div class="memo-item${cls}"><div class="memo-meta"><span class="memo-date">${m.date}</span><span class="memo-val-tag${tagCls}">${valLabel}</span></div><div class="memo-text">S：${m.s||'（未入力）'}<br>B：${m.b||'（未入力）'}</div></div>`;
-      }).join('');
-    } else {
-      currentFlashDataCache = {};
-      list.innerHTML = '<div style="padding:20px;text-align:center;font-size:13px;color:var(--text-tertiary)">まだメモがありません。気づいたことを記録してみましょう。</div>';
-    }
-    loadFlashRefs(ym);
-  } catch(e) { console.error('loadFlash error:', e); list.innerHTML = '<div class="error-msg">読み込みに失敗しました：'+e.message+'</div>'; }
-}
-
-async function loadFlashRefs(ym) {
-  try {
-    const result = await gasCall({action:'getFlash', userId:currentUser, month:ym});
-    if(!result.success) return;
-    // キャッシュ更新
-    currentFlashDataCache = {};
-    result.data.forEach(m => {
-      if(!currentFlashDataCache[m.value]) currentFlashDataCache[m.value] = [];
-      currentFlashDataCache[m.value].push(m);
-    });
-    ['v2','v4','v6'].forEach(v => {
-      const el = document.getElementById('flashRef_'+v);
-      if(!el) return;
-      const items = result.data.filter(m=>m.value===v);
-      if(!items.length) { el.style.display='none'; return; }
-      el.style.display='block';
-      el.innerHTML = `<div style="background:var(--bg);border-radius:var(--radius-sm);padding:8px 10px;font-size:11px;color:var(--text-tertiary);cursor:pointer" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">今月のメモ ${items.length}件 ▾</div><div style="display:none">${items.map(m=>`<div style="margin-top:4px;padding:6px 10px;background:var(--surface);border-radius:var(--radius-sm);font-size:11px;color:var(--text-secondary);line-height:1.6">S：${m.s||''}<br>B：${m.b||''}</div>`).join('')}</div>`;
-    });
-  } catch(e) {}
+  return 'error';
 }
 
 async function loadMonthly(ym) {
@@ -3426,7 +3177,6 @@ async function loadMonthly(ym) {
       document.getElementById('monthlyTimestamp').textContent = ts ? `最終更新：${ts}` : '';
     }
   } catch(e) { console.error(e); }
-  loadFlashRefs(ym);
 }
 
 async function saveMonthly() {
@@ -3448,7 +3198,7 @@ async function saveMonthly() {
     const result = await gasPost(data);
     if(result.success) {
       if(emptyDelayGoals.length) {
-        showMsg('monthlyMsg', `保存しました（目標${emptyDelayGoals.join('・')}の遅れの原因・対策が未記入です。1on1までに整理しておくと対話がスムーズです）`, 'success');
+        showMsg('monthlyMsg', `保存しました（目標${emptyDelayGoals.join('・')}の遅れの原因・対策が未記入です。1on1までに整理しておくと対話がスムーズです）`, 'success-sticky');
       } else {
         showMsg('monthlyMsg','保存しました','success');
       }
@@ -3459,8 +3209,11 @@ async function saveMonthly() {
         if(currentMonth !== savingMonth) return; // 判定中に月を切り替えていたら表示しない
         document.getElementById('copypaste-warn')?.classList.toggle('show', similar);
       });
-    } else showMsg('monthlyMsg','エラー：'+result.error,'error');
+      return emptyDelayGoals.length ? 'warn' : 'ok';
+    }
+    showMsg('monthlyMsg','エラー：'+result.error,'error');
   } catch(e) { showRetryMsg('monthlyMsg','saveMonthly'); }
+  return 'error';
 }
 
 async function loadQuarter(q) {
@@ -3512,8 +3265,11 @@ async function saveQuarter() {
       showMsg('quarterMsg','保存しました','success');
       document.getElementById('quarterTimestamp').textContent = `最終更新：${result.timestamp}`;
       clearDirty('quarter');
-    } else showMsg('quarterMsg','エラー：'+result.error,'error');
+      return 'ok';
+    }
+    showMsg('quarterMsg','エラー：'+result.error,'error');
   } catch(e) { showRetryMsg('quarterMsg','saveQuarter'); }
+  return 'error';
 }
 
 async function adminLogin() {
@@ -3569,9 +3325,8 @@ async function loadDashboard() {
     const d = result.data;
     // 表示中の月に在籍していたメンバーのみを対象にする（退職者は退職月まで分母に含める）
     const members = d.members.filter(m => wasActiveIn(m.userId, month));
-    const flashDone = members.filter(m=>m.flashCount>0).length;
     const monthlyDone = members.filter(m=>m.monthlyDone).length;
-    const notDone = members.filter(m=>!m.flashCount&&!m.monthlyDone).length;
+    const notDone = members.filter(m=>!m.monthlyDone).length;
 
     // 形骸化チェック用：月次データを並行取得
     const monthlyResults = await Promise.all(
@@ -3579,16 +3334,14 @@ async function loadDashboard() {
     );
 
     document.getElementById('dashMetrics').innerHTML = `
-      <div class="metric-card"><div class="metric-label">メモ記入者</div><div class="metric-value">${flashDone}<span style="font-size:13px;color:var(--text-tertiary)">/${members.length}</span></div></div>
       <div class="metric-card"><div class="metric-label">月次まとめ完了</div><div class="metric-value">${monthlyDone}<span style="font-size:13px;color:var(--text-tertiary)">/${members.length}</span></div></div>
       <div class="metric-card"><div class="metric-label">未記入</div><div class="metric-value" style="color:${notDone>0?'#A32D2D':'var(--accent)'}">${notDone}</div></div>`;
 
     document.getElementById('dashMembers').innerHTML = members.map((m, idx) => {
       const info = MEMBERS[m.userId];
-      const dot1 = m.flashCount>0?'sdot-ok':'sdot-empty';
-      const dot2 = m.monthlyDone?'sdot-ok':'sdot-empty';
-      const statusText = m.flashCount>0&&m.monthlyDone?'すべて完了':m.flashCount>0?`メモ${m.flashCount}件`:m.monthlyDone?'まとめのみ':'未記入';
-      const textColor = !m.flashCount&&!m.monthlyDone?'color:#A32D2D':'';
+      const dot = m.monthlyDone?'sdot-ok':'sdot-empty';
+      const statusText = m.monthlyDone?'月次まとめ完了':'未記入';
+      const textColor = !m.monthlyDone?'color:#A32D2D':'';
       // 形骸化チェック
       const qData = monthlyResults[idx]?.data || null;
       const quality = getQualityLabel(qData);
@@ -3598,8 +3351,7 @@ async function loadDashboard() {
           <div><div class="member-name">${displayName(m.userId)}</div><div class="member-grade">等級 ${m.grade}</div></div>
         </div>
         <div class="status-area">
-          <div class="sdot ${dot1}"></div>
-          <div class="sdot ${dot2}"></div>
+          <div class="sdot ${dot}"></div>
           <span class="quality-badge ${quality.cls}">${quality.label}</span>
           <span class="status-text" style="${textColor}">${statusText}${m.monthlyLastDate?'　'+m.monthlyLastDate.substring(0,10):''}</span>
         </div>
@@ -3625,12 +3377,6 @@ function viewMember(userId) {
 }
 
 // ===== UI操作 =====
-function selFlashVal(btn, val) {
-  btn.closest('.flash-val-select').querySelectorAll('.flash-val-btn').forEach(b=>b.classList.remove('sel'));
-  btn.classList.add('sel');
-  document.getElementById('flashVal').value = val;
-}
-
 function selABC(btn, hiddenId, val) {
   btn.closest('.abc-row').querySelectorAll('.abc-btn').forEach(b=>{ b.classList.remove('selA','selB','selC'); });
   btn.classList.add('sel'+val);
@@ -3791,9 +3537,10 @@ function clearMonthlyForm() {
 function showMsg(id, text, type) {
   const el = document.getElementById(id);
   if(!el) return;
-  const cls = type==='success'?'success-msg':type==='error'?'error-msg':'';
+  const cls = (type==='success'||type==='success-sticky')?'success-msg':type==='error'?'error-msg':'';
   el.innerHTML = cls ? `<div class="${cls}">${text}</div>` : `<div style="font-size:12px;color:var(--text-tertiary)">${text}</div>`;
-  if(type==='success') setTimeout(()=>el.innerHTML='', 3000);
+  clearTimeout(el._msgTimer);
+  if(type==='success') el._msgTimer = setTimeout(()=>el.innerHTML='', 3000);
 }
 
 init();
