@@ -59,22 +59,7 @@ body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: va
   width: auto;
   margin-bottom: 0;
 }
-.fy-select.past-year {
-  background: var(--warn-light);
-  border-color: #E8C97A;
-  color: var(--warn);
-  font-weight: 500;
-}
-.fy-banner {
-  display: none;
-  background: var(--warn-light);
-  border-bottom: 1px solid #E8C97A;
-  padding: 6px 20px;
-  font-size: 11px;
-  color: var(--warn);
-  text-align: center;
-}
-.fy-banner.show { display: block; }
+.fy-fixed { padding: 4px 12px; cursor: default; font-weight: 500; white-space: nowrap; }
 .retired-banner {
   display: none;
   background: var(--bg);
@@ -310,6 +295,8 @@ textarea.input-ok { border-color: var(--accent-mid); }
 .abc-btn.selB { background: var(--warn-light); border-color: #854F0B; color: #633806; }
 .abc-btn.selC { background: var(--danger-light); border-color: #A32D2D; color: #791F1F; }
 .abc-hint { font-size: 10px; color: var(--text-tertiary); line-height: 1.5; }
+.m-abc-hint { margin-bottom: 10px; }
+.sbia-note { display: none; font-size: 11px; color: var(--text-tertiary); background: var(--bg); border-radius: var(--radius-md); padding: 6px 10px; margin-bottom: 8px; }
 
 /* ===== MONTH TABS ===== */
 .month-tabs { display: flex; gap: 4px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -865,7 +852,12 @@ textarea.input-ok { border-color: var(--accent-mid); }
 
 /* ===== MEMBER TABLE ===== */
 .member-table { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
-.member-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.1s; }
+.member-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.1s; }
+.sel-summary { flex-basis: 100%; margin: 6px 0 0 42px; font-size: 11px; color: var(--text-secondary); line-height: 2; }
+.sel-chip { display: inline-block; padding: 0 6px; margin-right: 4px; border-radius: 4px; background: var(--bg); }
+.sel-chip.sel-miss { background: var(--danger-light); color: var(--danger); font-weight: 500; }
+.sel-goal { margin-right: 4px; color: var(--text-tertiary); }
+.sel-sep { margin: 0 6px; color: var(--border-mid); }
 .member-row:last-child { border-bottom: none; }
 .member-row:hover { background: var(--bg); }
 .member-info { display: flex; align-items: center; gap: 10px; }
@@ -1093,13 +1085,12 @@ textarea.input-ok { border-color: var(--accent-mid); }
         <svg viewBox="0 0 16 16" fill="none"><rect x="3" y="6" width="10" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M5 6V3h6v3" stroke="currentColor" stroke-width="1.2"/><rect x="5" y="10" width="6" height="1" fill="currentColor"/></svg>
         PDF印刷
       </button>
-      <select class="fy-select" id="fySelect" onchange="changeFiscalYear(this.value)"></select>
+      <span class="fy-select fy-fixed" id="fyLabel">2026年度</span>
       <div class="user-pill" onclick="changeUser()" id="userPill"></div>
     </div>
   </div>
 </header>
 
-<div class="fy-banner" id="fyBanner">📖 過去年度を表示中です。今年度に戻るには右上の年度を切り替えてください。</div>
 <div class="retired-banner" id="retiredBanner">退職者の記録を表示しています（記入対象外・参照のみ）</div>
 <div class="tabs" id="appTabs" style="display:none">
   <div class="tabs-inner" id="tabsInner">
@@ -1262,6 +1253,16 @@ textarea.input-ok { border-color: var(--accent-mid); }
         </div>
         <div class="val-def">相手の期待（要求）を理解し、その一歩先を届けようとする姿勢の実例を記入する</div>
         <div class="val-body">
+          <label>自己評価</label>
+          <div class="abc-row">
+            <div class="abc-btn" onclick="selABC(this,'m_v2eval','A')">A　<span class="abc-crit" data-k="A">安定して発揮</span></div>
+            <div class="abc-btn" onclick="selABC(this,'m_v2eval','B')">B　<span class="abc-crit" data-k="B">部分的に発揮</span></div>
+            <div class="abc-btn" onclick="selABC(this,'m_v2eval','C')">C　<span class="abc-crit" data-k="C">発揮が見られない</span></div>
+          </div>
+          <input type="hidden" id="m_v2eval">
+          <div class="abc-hint m-abc-hint">A：状況に応じて意図を持って発揮　B：発揮にムラがあった　C：発揮の機会をつくれなかった</div>
+          <div class="sbia-note" id="sbiaNote_v2"></div>
+          <div class="sbia-wrap" id="sbiaWrap_v2">
           <div class="sbia-grid">
             <div>
               <div class="sbia-label-row"><span class="sbia-step">1</span><span class="sbia-label">S：状況</span></div>
@@ -1292,14 +1293,7 @@ textarea.input-ok { border-color: var(--accent-mid); }
               </div>
             </div>
           </div>
-          <label>自己評価</label>
-          <div class="abc-row">
-            <div class="abc-btn" onclick="selABC(this,'m_v2eval','A')">A　安定して発揮</div>
-            <div class="abc-btn" onclick="selABC(this,'m_v2eval','B')">B　部分的に発揮</div>
-            <div class="abc-btn" onclick="selABC(this,'m_v2eval','C')">C　発揮が見られない</div>
           </div>
-          <input type="hidden" id="m_v2eval">
-          <div class="abc-hint">A：状況に応じて意図を持って発揮　B：発揮にムラがあった　C：発揮の機会をつくれなかった</div>
         </div>
       </div>
 
@@ -1309,6 +1303,16 @@ textarea.input-ok { border-color: var(--accent-mid); }
         </div>
         <div class="val-def">自律駆動できる人になる。自主的に問題を発見し、解決へ行動を起こした実例を記入する</div>
         <div class="val-body">
+          <label>自己評価</label>
+          <div class="abc-row">
+            <div class="abc-btn" onclick="selABC(this,'m_v4eval','A')">A　<span class="abc-crit" data-k="A">安定して発揮</span></div>
+            <div class="abc-btn" onclick="selABC(this,'m_v4eval','B')">B　<span class="abc-crit" data-k="B">部分的に発揮</span></div>
+            <div class="abc-btn" onclick="selABC(this,'m_v4eval','C')">C　<span class="abc-crit" data-k="C">発揮が見られない</span></div>
+          </div>
+          <input type="hidden" id="m_v4eval">
+          <div class="abc-hint m-abc-hint">A：状況に応じて意図を持って発揮　B：発揮にムラがあった　C：発揮の機会をつくれなかった</div>
+          <div class="sbia-note" id="sbiaNote_v4"></div>
+          <div class="sbia-wrap" id="sbiaWrap_v4">
           <div class="sbia-grid">
             <div>
               <div class="sbia-label-row"><span class="sbia-step">1</span><span class="sbia-label">S：状況</span></div>
@@ -1339,14 +1343,7 @@ textarea.input-ok { border-color: var(--accent-mid); }
               </div>
             </div>
           </div>
-          <label>自己評価</label>
-          <div class="abc-row">
-            <div class="abc-btn" onclick="selABC(this,'m_v4eval','A')">A　安定して発揮</div>
-            <div class="abc-btn" onclick="selABC(this,'m_v4eval','B')">B　部分的に発揮</div>
-            <div class="abc-btn" onclick="selABC(this,'m_v4eval','C')">C　発揮が見られない</div>
           </div>
-          <input type="hidden" id="m_v4eval">
-          <div class="abc-hint">A：状況に応じて意図を持って発揮　B：発揮にムラがあった　C：発揮の機会をつくれなかった</div>
         </div>
       </div>
 
@@ -1356,6 +1353,16 @@ textarea.input-ok { border-color: var(--accent-mid); }
         </div>
         <div class="val-def">対話の中で、スピードや成果を意識した、よりよい方向へ進むための言動の実例を記入する</div>
         <div class="val-body">
+          <label>自己評価</label>
+          <div class="abc-row">
+            <div class="abc-btn" onclick="selABC(this,'m_v6eval','A')">A　<span class="abc-crit" data-k="A">安定して発揮</span></div>
+            <div class="abc-btn" onclick="selABC(this,'m_v6eval','B')">B　<span class="abc-crit" data-k="B">部分的に発揮</span></div>
+            <div class="abc-btn" onclick="selABC(this,'m_v6eval','C')">C　<span class="abc-crit" data-k="C">発揮が見られない</span></div>
+          </div>
+          <input type="hidden" id="m_v6eval">
+          <div class="abc-hint m-abc-hint">A：状況に応じて意図を持って発揮　B：発揮にムラがあった　C：発揮の機会をつくれなかった</div>
+          <div class="sbia-note" id="sbiaNote_v6"></div>
+          <div class="sbia-wrap" id="sbiaWrap_v6">
           <div class="sbia-grid">
             <div>
               <div class="sbia-label-row"><span class="sbia-step">1</span><span class="sbia-label">S：状況</span></div>
@@ -1386,14 +1393,7 @@ textarea.input-ok { border-color: var(--accent-mid); }
               </div>
             </div>
           </div>
-          <label>自己評価</label>
-          <div class="abc-row">
-            <div class="abc-btn" onclick="selABC(this,'m_v6eval','A')">A　安定して発揮</div>
-            <div class="abc-btn" onclick="selABC(this,'m_v6eval','B')">B　部分的に発揮</div>
-            <div class="abc-btn" onclick="selABC(this,'m_v6eval','C')">C　発揮が見られない</div>
           </div>
-          <input type="hidden" id="m_v6eval">
-          <div class="abc-hint">A：状況に応じて意図を持って発揮　B：発揮にムラがあった　C：発揮の機会をつくれなかった</div>
         </div>
       </div>
 
@@ -1462,7 +1462,7 @@ textarea.input-ok { border-color: var(--accent-mid); }
         </div>
 
         <div class="label-with-btn" style="margin-top:14px">
-          <label>この評価をつけた理由<span class="optional-tag">任意</span><span class="tip-wrap"><i class="tip-icon">?</i><div class="tooltip" style="min-width:260px;max-width:320px"><div style="font-weight:500;margin-bottom:5px">バリュー評価の基準</div><div class="tip-li" style="margin-bottom:5px"><strong>A</strong>：安定発揮。状況に応じ、意図を持って発揮。等級に応じた質が見られた</div><div class="tip-li" style="margin-bottom:5px"><strong>B</strong>：部分発揮。発揮している場面とそうでない場面が混在。行動の質にムラ</div><div class="tip-li"><strong>C</strong>：発揮が見られない。発揮しようとする姿勢がなかった。バリューとずれた方向性</div></div></span></label>
+          <label>この評価をつけた理由<span class="optional-tag">任意</span><span class="tip-wrap"><i class="tip-icon">?</i><div class="tooltip" style="min-width:260px;max-width:320px"><div style="font-weight:500;margin-bottom:5px">バリュー評価の基準</div><div class="tip-li" style="margin-bottom:5px"><strong>A</strong>：安定発揮。状況に応じ、意図を持って発揮。等級に応じた質が見られた</div><div class="tip-li" style="margin-bottom:5px"><strong>B</strong>：部分発揮。発揮している場面とそうでない場面が混在。行動の質にムラ</div><div class="tip-li"><strong>C</strong>：発揮が見られない。発揮しようとする姿勢がなかった。バリューとずれた方向性</div><div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.2);font-size:10px;opacity:0.85">※月次の自己評価は2026年12月分から基準を変更しています（A：1回以上発揮／B：発揮の狙いはあった／C：意識できなかった）。四半期評価は上記の制度原文で判断します。</div></div></span></label>
           <button class="recall-open-btn" onclick="openRecallSheet('values')">📄 原文を見る</button>
         </div>
         <div class="textarea-wrap">
@@ -1728,36 +1728,39 @@ let currentDashMonth = '';
 let dirtyTabs = {}; // タブごとのdirty状態
 
 // ===== 未保存管理（タブ別）=====
+// フローティング保存ボタンを使うタブ
+const FLOAT_TABS = ['kisho','monthly','quarter','hyoka'];
+
 function markDirty(tabName) {
   if(!tabName) tabName = getActiveTabName();
   dirtyTabs[tabName] = true;
   const dot = document.getElementById('dot-' + tabName);
   if(dot) dot.classList.add('show');
-  document.getElementById('saveStatus').style.display = 'flex';
-  document.getElementById('saveText').textContent = '未保存';
-  document.getElementById('floatingSave').classList.add('show');
+  updateSaveIndicators();
 }
 
 function clearDirty(tabName) {
   dirtyTabs[tabName] = false;
   const dot = document.getElementById('dot-' + tabName);
   if(dot) dot.classList.remove('show');
+  updateSaveIndicators();
+}
+
+// ヘッダーの保存状態は全タブで判定し、フローティング保存ボタンは「表示中のタブが未保存か」だけで判定する
+// （他タブの未保存はタブ上のドットと離脱時の確認で知らせる）
+function updateSaveIndicators() {
   const anyDirty = Object.values(dirtyTabs).some(v=>v);
-  if(!anyDirty) {
-    document.getElementById('saveStatus').style.display = 'flex';
-    document.getElementById('saveText').textContent = '保存済み';
-    document.getElementById('floatingSave').classList.remove('show');
-  }
+  document.getElementById('saveStatus').style.display = 'flex';
+  document.getElementById('saveText').textContent = anyDirty ? '未保存' : '保存済み';
+  const name = getActiveTabName();
+  document.getElementById('floatingSave').classList.toggle('show', FLOAT_TABS.includes(name) && !!dirtyTabs[name]);
 }
 
 function getActiveTabName() {
   const active = document.querySelector('.tab.active');
   if(!active) return 'kisho';
-  const id = active.id;
-  if(id==='tabKisho') return 'kisho';
-  if(id==='tabMonthly') return 'monthly';
-  if(id==='tabQuarter') return 'quarter';
-  return 'kisho';
+  const map = { tabKisho:'kisho', tabMonthly:'monthly', tabQuarter:'quarter', tabAdmin:'admin', tabHyoka:'hyoka' };
+  return map[active.id] || 'kisho';
 }
 
 // フローティング保存ボタンから現在のタブを保存し、結果をボタン上に表示する
@@ -1766,7 +1769,7 @@ let floatSaving = false;
 async function saveCurrentTab() {
   if(floatSaving) return;
   const name = getActiveTabName();
-  const fnMap = { kisho: saveKisho, monthly: saveMonthly, quarter: saveQuarter };
+  const fnMap = { kisho: saveKisho, monthly: saveMonthly, quarter: saveQuarter, hyoka: saveHyoka };
   const fn = fnMap[name];
   if(!fn) return;
   const wrap = document.getElementById('floatingSave');
@@ -2176,13 +2179,11 @@ function switchDashView(view) {
 function initQuarterReportSelect() {
   const sel = document.getElementById('dashQuarterSelect');
   if(sel.options.length > 0) return;
-  const now = new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'}));
-  const nowM = now.getMonth()+1; const nowY = now.getFullYear();
   const fy = getSelectedFY();
   const qList = [
     fy+'年度 1Q', fy+'年度 2Q', fy+'年度 3Q', fy+'年度 4Q'
   ];
-  const currentQ = getQuarterLabel(nowY+'-'+String(nowM).padStart(2,'0'));
+  const currentQ = getQuarterLabel(getFYMonth());
   qList.forEach(q => {
     const opt = document.createElement('option');
     opt.value = q; opt.textContent = q;
@@ -2246,8 +2247,6 @@ async function loadDiffHighlight(userId, term) {
   card.style.display = 'none';
 
   // 四半期データ（メンバーの自己評価）を取得
-  const now = new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'}));
-  const nowM = now.getMonth()+1; const nowY = now.getFullYear();
   const fy = getSelectedFY();
   const quarters = term==='前期'
     ? [fy+'年度 1Q', fy+'年度 2Q']
@@ -2395,9 +2394,7 @@ async function checkEvaluatorComment() {
   const notice = document.getElementById('evaluatorNotice');
   if(!notice) return;
   try {
-    const now = new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'}));
-    const nowM = now.getMonth()+1;
-    const term = nowM >= 4 && nowM <= 9 ? '前期' : '後期';
+    const term = getFYDefaultTerm();
     const result = await gasCall({action:'getHyoka', userId:currentUser, term});
     if(result.success && result.data) {
       const d = result.data;
@@ -2409,76 +2406,71 @@ async function checkEvaluatorComment() {
   } catch(e) { notice.style.display = 'none'; }
 }
 
-// ===== 管理者ダッシュボード　形骸化チェック =====
-function getQualityLabel(data) {
-  if(!data) return { cls:'quality-none', label:'未記入' };
-  const vFields = ['バリュー②S','バリュー②B','バリュー②I','バリュー②A','バリュー④S','バリュー④B','バリュー④I','バリュー④A','バリュー⑥S','バリュー⑥B','バリュー⑥I','バリュー⑥A'];
-  const filled = vFields.filter(k => (data[k]||'').trim().length > 20).length;
-  if(filled >= 8) return { cls:'quality-full', label:'充実' };
-  if(filled >= 4) return { cls:'quality-partial', label:'記入あり' };
-  return { cls:'quality-empty-form', label:'形式のみ' };
+// ===== 管理者ダッシュボード　選択の押し忘れチェック =====
+// 月次まとめの最新行について、バリュー自己評価（②④⑥）と、期初設定にあるKRの進捗が選ばれているかを表示する
+function buildSelectionSummary(m) {
+  if(!m.monthlyDone || !m.selections) return { badge:'', detail:'' };
+  const PROG = { ok:'○', warn:'△', ng:'✕' };
+  const chip = (label, val, miss) => `<span class="sel-chip${miss?' sel-miss':''}">${label}${miss?'未':val}</span>`;
+  let missing = 0;
+  const parts = [];
+  const vals = m.selections.values || {};
+  parts.push(['v2','v4','v6'].map(v => {
+    const val = vals[v] || '';
+    if(!val) missing++;
+    return chip({v2:'②',v4:'④',v6:'⑥'}[v], val, !val);
+  }).join(''));
+  (m.krCounts || [0,0,0]).forEach((cnt, gi) => {
+    if(!cnt) return; // KRが設定されていない目標は対象外
+    const prog = (m.selections.goals || [])[gi] || [];
+    const chips = [];
+    for(let k = 0; k < cnt; k++) {
+      const p = prog[k] || '';
+      if(!p) missing++;
+      chips.push(chip(`KR${k+1}`, PROG[p] || p, !p));
+    }
+    parts.push(`<span class="sel-goal">目標${gi+1}</span>${chips.join('')}`);
+  });
+  const badge = missing
+    ? `<span class="quality-badge quality-empty-form">押し忘れ ${missing}</span>`
+    : `<span class="quality-badge quality-full">選択OK</span>`;
+  return { badge, detail:`<div class="sel-summary">${parts.join('<span class="sel-sep">｜</span>')}</div>` };
 }
 
 // ===== 基本関数 =====
 // ===== 年度管理 =====
-let selectedFY = null; // null = 今年度
+// このアプリは2026年度専用（2027年度は別アプリ）。日付から年度を推測しない
+const FISCAL_YEAR = 2026;
+const FY_FIRST_MONTH = FISCAL_YEAR + '-04';
+const FY_LAST_MONTH = (FISCAL_YEAR + 1) + '-03';
 
-function getCurrentFY() {
-  const now = new Date(new Date().toLocaleString('en-US', {timeZone:'Asia/Tokyo'}));
-  const m = now.getMonth()+1;
-  const y = now.getFullYear();
-  return m >= 4 ? y : y - 1;
+function getCurrentFY() { return FISCAL_YEAR; }
+function getSelectedFY() { return FISCAL_YEAR; }
+
+// 年月（yyyy-MM）を2026年度の範囲に収める（年度終了後に開いた場合は3月扱い）
+function clampToFY(ym) {
+  if(!ym || ym < FY_FIRST_MONTH) return FY_FIRST_MONTH;
+  if(ym > FY_LAST_MONTH) return FY_LAST_MONTH;
+  return ym;
+}
+// 今日の年月を年度内に収めたもの（初期表示の基準）
+function getFYMonth() { return clampToFY(getYearMonth()); }
+// 前月を年度内に収めたもの（管理者ダッシュボードの初期表示）
+function getFYPrevMonth() {
+  const [y, m] = getYearMonth().split('-').map(Number);
+  const prev = m === 1 ? (y-1)+'-12' : y+'-'+String(m-1).padStart(2,'0');
+  return clampToFY(prev);
+}
+// 半期の初期値（4〜9月は前期、10月以降と年度終了後は後期）
+function getFYDefaultTerm() {
+  const m = parseInt(getFYMonth().split('-')[1]);
+  return (m >= 4 && m <= 9) ? '前期' : '後期';
 }
 
-function getSelectedFY() {
-  return selectedFY !== null ? selectedFY : getCurrentFY();
-}
-
+// ヘッダーの年度表示（固定）
 function initFYSelect() {
-  const sel = document.getElementById('fySelect');
-  if(!sel) return;
-  const curFY = getCurrentFY();
-  sel.innerHTML = '';
-  // 今年度と過去2年分（運用初年度は過去分にデータがないだけで害はない）
-  for(let fy = curFY; fy >= curFY - 2; fy--) {
-    const opt = document.createElement('option');
-    opt.value = fy;
-    opt.textContent = fy + '年度';
-    if(fy === getSelectedFY()) opt.selected = true;
-    sel.appendChild(opt);
-  }
-}
-
-function changeFiscalYear(fy) {
-  fy = parseInt(fy);
-  const curFY = getCurrentFY();
-  selectedFY = (fy === curFY) ? null : fy;
-  // 表示状態の切り替え
-  const sel = document.getElementById('fySelect');
-  const banner = document.getElementById('fyBanner');
-  const isPast = selectedFY !== null;
-  if(sel) sel.classList.toggle('past-year', isPast);
-  if(banner) banner.classList.toggle('show', isPast);
-  // 基準月・四半期を選択年度に合わせる
-  if(isPast) {
-    currentMonth = fy + '-04'; // 過去年度は期首から
-    currentQuarter = fy + '年度 1Q';
-  } else {
-    currentMonth = getYearMonth();
-    currentQuarter = getQuarterLabel(currentMonth);
-  }
-  // 全タブ再描画
-  renderMonthTabs();
-  renderQuarterTabs();
-  loadMonthly(currentMonth);
-  loadQuarter(currentQuarter);
-  renderQuarterSummary(currentQuarter);
-  // 評価シートが開いていれば再読込
-  const hyokaMemberSel = document.getElementById('hyokaMember');
-  if(hyokaMemberSel && hyokaMemberSel.value) loadHyoka();
-  // 管理者の四半期レポートセレクトをリセット（次回開いた時に選択年度で再生成）
-  const dashQSel = document.getElementById('dashQuarterSelect');
-  if(dashQSel) dashQSel.innerHTML = '';
+  const el = document.getElementById('fyLabel');
+  if(el) el.textContent = FISCAL_YEAR + '年度';
 }
 
 // ===== 記入ロック =====
@@ -2628,6 +2620,8 @@ function initHyokaTab() {
       opt.textContent = displayName(key);
       sel.appendChild(opt);
     });
+    // 対象期の初期値（初回のみ。以降はユーザーの選択を保持）
+    document.getElementById('hyokaTerm').value = getFYDefaultTerm();
   }
 }
 
@@ -2697,8 +2691,6 @@ function loadHyoka() {
 
 function renderHyokaMonthlyMemos(userId, term) {
   const months = term==='前期' ? [4,5,6,7,8,9] : [10,11,12,1,2,3];
-  const now = new Date(new Date().toLocaleString('en-US', {timeZone:'Asia/Tokyo'}));
-  const nowM = now.getMonth()+1; const nowY = now.getFullYear();
   const fy = getSelectedFY();
   let html = '';
   months.forEach(m => {
@@ -2727,10 +2719,8 @@ async function loadHyokaMemos(userId, term) {
 async function saveHyoka() {
   const userId = document.getElementById('hyokaMember').value;
   const term = document.getElementById('hyokaTerm').value;
-  if(!userId) { alert('メンバーを選択してください'); return; }
+  if(!userId) { alert('メンバーを選択してください'); return 'error'; }
   const m = MEMBERS[userId];
-  const now = new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'}));
-  const nowM = now.getMonth()+1; const nowY = now.getFullYear();
   const fy = getSelectedFY();
   const months = term==='前期' ? [4,5,6,7,8,9] : [10,11,12,1,2,3];
   const memos = {};
@@ -2757,8 +2747,11 @@ async function saveHyoka() {
       showMsg('hyokaMsg','保存しました','success');
       document.getElementById('hyokaTimestamp').textContent = `最終更新：${result.timestamp}`;
       clearDirty('hyoka');
-    } else showMsg('hyokaMsg','エラー：'+result.error,'error');
+      return 'ok';
+    }
+    showMsg('hyokaMsg','エラー：'+result.error,'error');
   } catch(e) { showRetryMsg('hyokaMsg','saveHyoka'); }
+  return 'error';
 }
 
 // ===== ユーザー選択 =====
@@ -2819,7 +2812,7 @@ function init() {
     card.onclick = () => confirmSelect(key);
     grid.appendChild(card);
   });
-  currentMonth = getYearMonth();
+  currentMonth = getFYMonth();
   currentQuarter = getQuarterLabel(currentMonth);
   initPanelResizer();
 }
@@ -2827,11 +2820,7 @@ function init() {
 function selectUser(key) {
   currentUser = key;
   dirtyTabs = {};
-  // 年度は今年度にリセット
-  selectedFY = null;
   initFYSelect();
-  document.getElementById('fySelect')?.classList.remove('past-year');
-  document.getElementById('fyBanner')?.classList.remove('show');
   const m = MEMBERS[key];
   document.getElementById('selectScreen').style.display = 'none';
   document.getElementById('appMain').style.display = 'block';
@@ -2885,13 +2874,8 @@ function showTab(name) {
   const printBtn = document.getElementById('printBtn');
   if(printBtn) printBtn.style.display = ['kisho','monthly','quarter'].includes(name) ? 'flex' : 'none';
 
-  // フローティングボタンはkisho・monthly・quarterのみ
-  const floatBtn = document.getElementById('floatingSave');
-  if(['kisho','monthly','quarter'].includes(name) && dirtyTabs[name]) {
-    floatBtn.classList.add('show');
-  } else if(!['kisho','monthly','quarter'].includes(name)) {
-    floatBtn.classList.remove('show');
-  }
+  // フローティングボタンは表示中のタブが未保存のときだけ
+  updateSaveIndicators();
 }
 
 function renderGradeInfo(m) {
@@ -2951,9 +2935,6 @@ function renderGoalForms(m) {
 }
 
 function renderMonthTabs() {
-  const now = new Date(new Date().toLocaleString('en-US', {timeZone: 'Asia/Tokyo'}));
-  const nowM = now.getMonth() + 1;
-  const nowY = now.getFullYear();
   const fiscalYear = getSelectedFY();
   let html = '';
   const months = [4,5,6,7,8,9,10,11,12,1,2,3];
@@ -2978,9 +2959,6 @@ function switchMonth(ym, el) {
 }
 
 function renderQuarterTabs() {
-  const now = new Date(new Date().toLocaleString('en-US', {timeZone: 'Asia/Tokyo'}));
-  const nowM = now.getMonth() + 1;
-  const nowY = now.getFullYear();
   const fiscalYear = getSelectedFY();
   const qList = [
     {q: fiscalYear+'年度 1Q', ym: fiscalYear+'-04'},
@@ -2988,7 +2966,7 @@ function renderQuarterTabs() {
     {q: fiscalYear+'年度 3Q', ym: fiscalYear+'-10'},
     {q: fiscalYear+'年度 4Q', ym: (fiscalYear+1)+'-01'}
   ];
-  const currentQ = getQuarterLabel(nowY+'-'+String(nowM).padStart(2,'0'));
+  const currentQ = getQuarterLabel(getFYMonth());
   let html = '';
   qList.forEach(item => {
     const active = item.q===currentQ?' active':'';
@@ -3046,7 +3024,7 @@ function renderMonthlyGoals(ym) {
         </div>
         <!-- 自由記述（過去のコメント、または全KRがok/未選択時） -->
         <div class="textarea-wrap" id="free_g${i}">
-          <textarea id="m_g${i}comment" rows="3" placeholder="この目標に対する今月の振り返りを書いてください" oninput="markDirty('monthly');updateCharCount(this)"></textarea>
+          <textarea id="m_g${i}comment" rows="3" placeholder="目標・各KRの進捗を報告してください" oninput="markDirty('monthly');updateCharCount(this)"></textarea>
           <div class="char-count" id="cc_m_g${i}comment">0文字</div>
         </div>
         <div id="switchToStruct_g${i}" style="display:none;text-align:right;margin-top:-8px;margin-bottom:8px">
@@ -3137,6 +3115,7 @@ async function saveKisho() {
 
 async function loadMonthly(ym) {
   clearMonthlyForm();
+  applyValueCriteria(ym);
   try {
     const result = await gasCall({action:'getMonthly', userId:currentUser, yearMonth:ym});
     applyLockUI('monthly', lockFromCache('monthly', ym));
@@ -3176,6 +3155,7 @@ async function loadMonthly(ym) {
       const ts = d['最終更新日時']||'';
       document.getElementById('monthlyTimestamp').textContent = ts ? `最終更新：${ts}` : '';
     }
+    ['v2','v4','v6'].forEach(updateSbiaVisibility);
   } catch(e) { console.error(e); }
 }
 
@@ -3289,9 +3269,6 @@ async function adminLogin() {
 }
 
 function renderDashMonthTabs() {
-  const now = new Date(new Date().toLocaleString('en-US', {timeZone: 'Asia/Tokyo'}));
-  const nowM = now.getMonth() + 1;
-  const nowY = now.getFullYear();
   const fiscalYear = getSelectedFY();
   const months = [4,5,6,7,8,9,10,11,12,1,2,3];
   let html = '';
@@ -3299,13 +3276,11 @@ function renderDashMonthTabs() {
     const y = m >= 4 ? fiscalYear : fiscalYear + 1;
     const ym = y+'-'+String(m).padStart(2,'0');
     const label = m+'月';
-    const prevMonth = nowM === 1 ? (nowY-1)+'-12' : nowY+'-'+String(nowM-1).padStart(2,'0');
-    const active = ym===prevMonth?' active':'';
+    const active = ym===getFYPrevMonth()?' active':'';
     html += `<div class="month-tab${active}" onclick="switchDashMonth('${ym}',this)">${label}</div>`;
   });
   document.getElementById('dashMonthTabs').innerHTML = html;
-  const prevMonth = nowM === 1 ? (nowY-1)+'-12' : nowY+'-'+String(nowM-1).padStart(2,'0');
-  currentDashMonth = prevMonth;
+  currentDashMonth = getFYPrevMonth();
 }
 
 function switchDashMonth(ym, el) {
@@ -3328,23 +3303,18 @@ async function loadDashboard() {
     const monthlyDone = members.filter(m=>m.monthlyDone).length;
     const notDone = members.filter(m=>!m.monthlyDone).length;
 
-    // 形骸化チェック用：月次データを並行取得
-    const monthlyResults = await Promise.all(
-      members.map(m => gasCall({action:'getMonthly', userId:m.userId, yearMonth:month}).catch(()=>({success:false})))
-    );
 
     document.getElementById('dashMetrics').innerHTML = `
       <div class="metric-card"><div class="metric-label">月次まとめ完了</div><div class="metric-value">${monthlyDone}<span style="font-size:13px;color:var(--text-tertiary)">/${members.length}</span></div></div>
       <div class="metric-card"><div class="metric-label">未記入</div><div class="metric-value" style="color:${notDone>0?'#A32D2D':'var(--accent)'}">${notDone}</div></div>`;
 
-    document.getElementById('dashMembers').innerHTML = members.map((m, idx) => {
+    document.getElementById('dashMembers').innerHTML = members.map(m => {
       const info = MEMBERS[m.userId];
       const dot = m.monthlyDone?'sdot-ok':'sdot-empty';
       const statusText = m.monthlyDone?'月次まとめ完了':'未記入';
       const textColor = !m.monthlyDone?'color:#A32D2D':'';
-      // 形骸化チェック
-      const qData = monthlyResults[idx]?.data || null;
-      const quality = getQualityLabel(qData);
+      // 選択の押し忘れチェック
+      const sel = buildSelectionSummary(m);
       return `<div class="member-row" onclick="viewMember('${m.userId}')">
         <div class="member-info">
           <div class="avatar" style="background:${info?.bg||'#F1EFE8'};color:${info?.color||'#444'}">${m.name[0]}</div>
@@ -3352,9 +3322,10 @@ async function loadDashboard() {
         </div>
         <div class="status-area">
           <div class="sdot ${dot}"></div>
-          <span class="quality-badge ${quality.cls}">${quality.label}</span>
-          <span class="status-text" style="${textColor}">${statusText}${m.monthlyLastDate?'　'+m.monthlyLastDate.substring(0,10):''}</span>
+          ${sel.badge}
+          <span class="status-text" style="${textColor}">${statusText}${m.monthlyLastDate?'　'+String(m.monthlyLastDate).substring(0,10):''}</span>
         </div>
+        ${sel.detail}
       </div>`;
     }).join('');
   } catch(e) { document.getElementById('dashMetrics').innerHTML = '<div class="error-msg">読み込みに失敗しました</div>'; }
@@ -3376,6 +3347,48 @@ function viewMember(userId) {
   });
 }
 
+// ===== 月次の自己評価基準（2026年12月分から変更） =====
+// 表示文はここだけを書き換えれば全体に反映される
+const VALUE_CRITERIA = {
+  newFrom: '2026-12',
+  old: { A:'安定して発揮', B:'部分的に発揮', C:'発揮が見られない',
+         hint:'A：状況に応じて意図を持って発揮　B：発揮にムラがあった　C：発揮の機会をつくれなかった' },
+  new: { A:'1回以上発揮', B:'発揮の狙いはあった', C:'意識できなかった',
+         hint:'A：1回以上発揮　B：発揮の狙いはあった　C：意識できなかった' }
+};
+let criteriaYM = ''; // 月次タブで表示中の年月（基準の切替判定に使う）
+function isNewCriteria(ym) { return !!ym && ym >= VALUE_CRITERIA.newFrom; }
+
+// 対象月に応じてボタン表示と注釈を切り替える
+function applyValueCriteria(ym) {
+  criteriaYM = ym;
+  const c = isNewCriteria(ym) ? VALUE_CRITERIA.new : VALUE_CRITERIA.old;
+  document.querySelectorAll('#tab-monthly .abc-crit').forEach(el => { el.textContent = c[el.dataset.k]; });
+  document.querySelectorAll('#tab-monthly .m-abc-hint').forEach(el => { el.textContent = c.hint; });
+  ['v2','v4','v6'].forEach(updateSbiaVisibility);
+}
+
+// 新基準の月は、A・Bを選んだときだけSBIAを開く。
+// ただし記入済みの内容がある場合は、C・未選択でも隠さない（既存データを隠さない方針）
+function updateSbiaVisibility(v) {
+  const wrap = document.getElementById('sbiaWrap_' + v);
+  const note = document.getElementById('sbiaNote_' + v);
+  if(!wrap) return;
+  const val = getVal(`m_${v}eval`);
+  const hasText = ['s','b','i','a'].some(f => getVal(`m_${v}${f}`).trim());
+  let show = true, noteText = '';
+  if(isNewCriteria(criteriaYM) && val !== 'A' && val !== 'B') {
+    if(hasText) {
+      if(val === 'C') noteText = 'Cの場合、SBIAの記入は不要です（記入済みの内容はそのまま残ります）';
+    } else {
+      show = false;
+      if(!val) noteText = 'AまたはBを選ぶと、SBIAの記入欄が開きます';
+    }
+  }
+  wrap.style.display = show ? '' : 'none';
+  if(note) { note.textContent = noteText; note.style.display = noteText ? 'block' : 'none'; }
+}
+
 // ===== UI操作 =====
 function selABC(btn, hiddenId, val) {
   btn.closest('.abc-row').querySelectorAll('.abc-btn').forEach(b=>{ b.classList.remove('selA','selB','selC'); });
@@ -3383,6 +3396,9 @@ function selABC(btn, hiddenId, val) {
   document.getElementById(hiddenId).value = val;
   const tabName = getActiveTabName();
   markDirty(tabName);
+  // 月次のバリュー自己評価はSBIA欄の開閉を更新
+  const mv = hiddenId.match(/^m_(v\d)eval$/);
+  if(mv) updateSbiaVisibility(mv[1]);
   // 評価シートのバリュー変更時は差異ハイライトを更新
   if(['h_v2eval','h_v4eval','h_v6eval'].includes(hiddenId)) {
     const userId = document.getElementById('hyokaMember')?.value;
